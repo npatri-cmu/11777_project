@@ -23,6 +23,13 @@ from .model import resize_to_budget, token_factor
 DRAW_COLORS = [("red", (255, 0, 0)), ("green", (0, 200, 0)), ("blue", (0, 90, 255)), ("magenta", (255, 0, 255)),
                ("cyan", (0, 220, 220)), ("yellow", (255, 220, 0))]
 MODES = ("text", "draw", "crop", "steer")
+# explicit grounding: the prompt and the answer format Qwen3-VL produces natively (relative 0-1000 xyxy)
+GROUND_PROMPT = "Locate the {name} in the image and output its bounding box coordinates in JSON format."
+
+
+def ground_target(name: str, box) -> str:
+    x1, y1, x2, y2 = G.to_qwen(box)
+    return f'```json\n[\n\t{{"bbox_2d": [{x1}, {y1}, {x2}, {y2}], "label": "{name}"}}\n]\n```'
 
 
 def _names(sample, boxes):
