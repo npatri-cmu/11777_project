@@ -1,0 +1,28 @@
+
+run                   n  looks   expl expl_hi |         base      locator      base_x4    crop_attn crop_explici crop_explici
+base_vg300          300   46.0   50.0       - |         79.0            -            -         80.3         82.0            -
+basehiup_vg300      300   46.0      -    53.7 |         79.0            -         82.3            -            -         81.7
+groundloc_vg300     300   44.3   52.7       - |         78.7         78.3            -            -         81.7            -
+attn_vg300          300   58.0   41.0       - |         75.0            -            -         80.3         80.0            -
+qa_vg300            300   52.7      -       - |         84.3            -            -            -            -            -
+
+--- basehiup_vg300 vs base_vg300 (paired, n=300)
+  base correct        79.0% ->  79.0%  (+0 / -0, McNemar p=1)
+  looks right         46.0% ->  46.0%  (+0 / -0, McNemar p=1)
+
+--- groundloc_vg300 vs base_vg300 (paired, n=300)
+  base correct        79.0% ->  78.7%  (+0 / -1, McNemar p=1)
+  looks right         46.0% ->  44.3%  (+8 / -13, McNemar p=0.383)
+  explicit hit        50.0% ->  52.7%  (+24 / -16, McNemar p=0.268)
+  crop_explicit corr.  82.0% ->  81.7%  (+7 / -8, McNemar p=1)
+
+--- attn_vg300 vs base_vg300 (paired, n=300)
+  base correct        79.0% ->  75.0%  (+22 / -34, McNemar p=0.141)
+  looks right         46.0% ->  58.0%  (+51 / -15, McNemar p=1.01e-05)
+  explicit hit        50.0% ->  41.0%  (+13 / -40, McNemar p=0.000269)
+  crop_attn correct   80.3% ->  80.3%  (+21 / -21, McNemar p=1)
+  crop_explicit corr.  82.0% ->  80.0%  (+16 / -22, McNemar p=0.418)
+
+--- qa_vg300 vs base_vg300 (paired, n=300)
+  base correct        79.0% ->  84.3%  (+30 / -14, McNemar p=0.0226)
+  looks right         46.0% ->  52.7%  (+30 / -10, McNemar p=0.00222)

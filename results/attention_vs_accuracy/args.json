@@ -1,0 +1,17 @@
+{
+  "model": "checkpoints/Qwen3-VL-8B-Instruct",
+  "dataset": "vstar",
+  "data_root": "data/vstar",
+  "categories": null,
+  "limit": null,
+  "max_pixels": 1048576,
+  "min_pixels": 65536,
+  "dtype": "bfloat16",
+  "seed": 0,
+  "out": "outputs/attention_vs_accuracy",
+  "top_frac": 0.25,
+  "layers": null,
+  "sink_k": 5.0,
+  "gallery_per_case": 2,
+  "n_vis": 0
+}

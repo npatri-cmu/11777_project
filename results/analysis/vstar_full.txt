@@ -1,0 +1,163 @@
+
+run                   n  looks   expl expl_hi |         base      locator      base_x4    crop_attn crop_explici crop_explici      crop_gt
+base_vstar          191   45.5   66.5       - |         71.2            -            -         77.5         81.2            -         95.3
+basehi2k_vstar      191   45.5      -    81.7 |         71.2            -         80.1            -            -         89.0            -
+basehi_vstar        191   46.1      -    88.5 |         71.7            -         83.8            -            -         89.5            -
+groundloc_vstar     191   46.1   67.0    90.6 |         71.7         69.6            -            -         84.3         91.6            -
+attn_vstar          191   73.3   70.2       - |         67.5            -            -         81.7         81.7            -            -
+attnloc_vstar       191   73.3   70.7       - |         71.7         68.6            -         83.8         84.3            -            -
+qa_vstar            191   54.5      -    90.1 |         79.1            -            -            -            -         92.7            -
+
+=== base_vstar: n=191
+accuracy  71.2% (136/191) | looks right  45.5% (87/191) | acc if right  83.9% (73/87) vs elsewhere  60.6% (63/104) | Fisher p=0.0004
+errors: 55; with peak elsewhere  74.5% (41/55); attributable to looking elsewhere (excess over the looks-right error rate): 44.1%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             71.2% (136/191) |  83.9% (73/87) |  60.6% (63/104) |    1005
+base_hi          73.8% (141/191) |  81.6% (71/87) |  67.3% (70/104) |    1244
+crop_attn        77.5% (148/191) |  96.6% (84/87) |  61.5% (64/104) |    1251
+crop_explicit    81.2% (155/191) |  96.6% (84/87) |  68.3% (71/104) |    1243
+crop_gt          95.3% (182/191) |  98.9% (86/87) |  92.3% (96/104) |    1250
+gtonly_native    91.1% (174/191) |  92.0% (80/87) |  90.4% (94/104) |     246
+gtonly_zoom      92.7% (177/191) |  92.0% (80/87) |  93.3% (97/104) |     245
+explicit grounding hit  66.5% (127/191); attention peak hit  45.5% (87/191); both 80, explicit only 47, attention only 7
+accuracy if explicit hit  86.6% (110/127) vs miss  40.6% (26/64)
+answer-position attention on the object:   0.0% (0/191); accuracy if on    n/a vs off  71.2% (136/191)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  40.6% (26/64) | acc  53.1% (34/64) | acc if right  76.9% (20/26) vs elsewhere  36.8% (14/38)
+  size tercile 2: n=63 looks right  49.2% (31/63) | acc  79.4% (50/63) | acc if right  87.1% (27/31) vs elsewhere  71.9% (23/32)
+  size tercile 3: n=64 looks right  46.9% (30/64) | acc  81.2% (52/64) | acc if right  86.7% (26/30) vs elsewhere  76.5% (26/34)
+  logit[looks_right only]  looks_right: OR 3.31 (p=0.000807); cat_relative_position: OR 0.86 (p=0.65)
+  logit[+ size]  looks_right: OR 3.29 (p=0.00119); log2_size: OR 1.41 (p=0.000646); cat_relative_position: OR 0.70 (p=0.309)
+
+=== basehi2k_vstar: n=191
+accuracy  71.2% (136/191) | looks right  45.5% (87/191) | acc if right  83.9% (73/87) vs elsewhere  60.6% (63/104) | Fisher p=0.0004
+errors: 55; with peak elsewhere  74.5% (41/55); attributable to looking elsewhere (excess over the looks-right error rate): 44.1%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             71.2% (136/191) |  83.9% (73/87) |  60.6% (63/104) |    1005
+base_x4          80.1% (153/191) |  87.4% (76/87) |  74.0% (77/104) |    1990
+crop_explicit_hi  89.0% (170/191) |  96.6% (84/87) |  82.7% (86/104) |    1241
+high-res explicit grounding hit  81.7% (156/191) (mean 1990 tokens); crop accuracy if hit  97.4% (152/156) vs miss  51.4% (18/35)
+answer-position attention on the object:   0.0% (0/191); accuracy if on    n/a vs off  71.2% (136/191)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  40.6% (26/64) | acc  53.1% (34/64) | acc if right  76.9% (20/26) vs elsewhere  36.8% (14/38)
+  size tercile 2: n=63 looks right  49.2% (31/63) | acc  79.4% (50/63) | acc if right  87.1% (27/31) vs elsewhere  71.9% (23/32)
+  size tercile 3: n=64 looks right  46.9% (30/64) | acc  81.2% (52/64) | acc if right  86.7% (26/30) vs elsewhere  76.5% (26/34)
+  logit[looks_right only]  looks_right: OR 3.31 (p=0.000807); cat_relative_position: OR 0.86 (p=0.65)
+  logit[+ size]  looks_right: OR 3.29 (p=0.00119); log2_size: OR 1.41 (p=0.000646); cat_relative_position: OR 0.70 (p=0.309)
+
+=== basehi_vstar: n=191
+accuracy  71.7% (137/191) | looks right  46.1% (88/191) | acc if right  85.2% (75/88) vs elsewhere  60.2% (62/103) | Fisher p=0.00018
+errors: 54; with peak elsewhere  75.9% (41/54); attributable to looking elsewhere (excess over the looks-right error rate): 47.7%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             71.7% (137/191) |  85.2% (75/88) |  60.2% (62/103) |    1005
+base_x4          83.8% (160/191) |  89.8% (79/88) |  78.6% (81/103) |    3258
+crop_explicit_hi  89.5% (171/191) |  94.3% (83/88) |  85.4% (88/103) |    1245
+high-res explicit grounding hit  88.5% (169/191) (mean 3258 tokens); crop accuracy if hit  95.9% (162/169) vs miss  40.9% (9/22)
+answer-position attention on the object:   0.0% (0/191); accuracy if on    n/a vs off  71.7% (137/191)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  40.6% (26/64) | acc  53.1% (34/64) | acc if right  76.9% (20/26) vs elsewhere  36.8% (14/38)
+  size tercile 2: n=63 looks right  49.2% (31/63) | acc  79.4% (50/63) | acc if right  87.1% (27/31) vs elsewhere  71.9% (23/32)
+  size tercile 3: n=64 looks right  48.4% (31/64) | acc  82.8% (53/64) | acc if right  90.3% (28/31) vs elsewhere  75.8% (25/33)
+  logit[looks_right only]  looks_right: OR 3.77 (p=0.000277); cat_relative_position: OR 0.92 (p=0.796)
+  logit[+ size]  looks_right: OR 3.70 (p=0.000487); log2_size: OR 1.41 (p=0.000647); cat_relative_position: OR 0.75 (p=0.415)
+
+=== groundloc_vstar: n=191
+accuracy  71.7% (137/191) | looks right  46.1% (88/191) | acc if right  84.1% (74/88) vs elsewhere  61.2% (63/103) | Fisher p=0.00064
+errors: 54; with peak elsewhere  74.1% (40/54); attributable to looking elsewhere (excess over the looks-right error rate): 43.7%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             71.7% (137/191) |  84.1% (74/88) |  61.2% (63/103) |    1005
+crop_explicit    84.3% (161/191) |  97.7% (86/88) |  72.8% (75/103) |    1252
+crop_explicit_hi  91.6% (175/191) |  94.3% (83/88) |  89.3% (92/103) |    1251
+locator          69.6% (133/191) |  84.1% (74/88) |  57.3% (59/103) |    1005
+explicit grounding hit  67.0% (128/191); attention peak hit  46.1% (88/191); both 81, explicit only 47, attention only 7
+accuracy if explicit hit  86.7% (111/128) vs miss  41.3% (26/63)
+high-res explicit grounding hit  90.6% (173/191) (mean 3258 tokens); crop accuracy if hit  94.8% (164/173) vs miss  61.1% (11/18)
+answer-position attention on the object:   0.0% (0/191); accuracy if on    n/a vs off  71.7% (137/191)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  37.5% (24/64) | acc  53.1% (34/64) | acc if right  75.0% (18/24) vs elsewhere  40.0% (16/40)
+  size tercile 2: n=63 looks right  54.0% (34/63) | acc  79.4% (50/63) | acc if right  88.2% (30/34) vs elsewhere  69.0% (20/29)
+  size tercile 3: n=64 looks right  46.9% (30/64) | acc  82.8% (53/64) | acc if right  86.7% (26/30) vs elsewhere  79.4% (27/34)
+  logit[looks_right only]  looks_right: OR 3.31 (p=0.000833); cat_relative_position: OR 0.90 (p=0.758)
+  logit[+ size]  looks_right: OR 3.17 (p=0.00167); log2_size: OR 1.40 (p=0.0007); cat_relative_position: OR 0.73 (p=0.368)
+
+=== attn_vstar: n=191
+accuracy  67.5% (129/191) | looks right  73.3% (140/191) | acc if right  79.3% (111/140) vs elsewhere  35.3% (18/51) | Fisher p=2.5e-08
+errors: 62; with peak elsewhere  53.2% (33/62); attributable to looking elsewhere (excess over the looks-right error rate): 36.2%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             67.5% (129/191) |  79.3% (111/140) |  35.3% (18/51) |    1005
+crop_attn        81.7% (156/191) |  92.9% (130/140) |  51.0% (26/51) |    1251
+crop_explicit    81.7% (156/191) |  92.1% (129/140) |  52.9% (27/51) |    1246
+explicit grounding hit  70.2% (134/191); attention peak hit  73.3% (140/191); both 129, explicit only 5, attention only 11
+accuracy if explicit hit  77.6% (104/134) vs miss  43.9% (25/57)
+answer-position attention on the object:  16.8% (32/191); accuracy if on  96.9% (31/32) vs off  61.6% (98/159)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  51.6% (33/64) | acc  50.0% (32/64) | acc if right  69.7% (23/33) vs elsewhere  29.0% (9/31)
+  size tercile 2: n=63 looks right  76.2% (48/63) | acc  74.6% (47/63) | acc if right  83.3% (40/48) vs elsewhere  46.7% (7/15)
+  size tercile 3: n=64 looks right  92.2% (59/64) | acc  78.1% (50/64) | acc if right  81.4% (48/59) vs elsewhere  40.0% (2/5)
+  logit[looks_right only]  looks_right: OR 6.82 (p=1.14e-07); cat_relative_position: OR 0.80 (p=0.525)
+  logit[+ size]  looks_right: OR 5.68 (p=8.83e-06); log2_size: OR 1.13 (p=0.249); cat_relative_position: OR 0.73 (p=0.386)
+
+=== attnloc_vstar: n=191
+accuracy  71.7% (137/191) | looks right  73.3% (140/191) | acc if right  82.9% (116/140) vs elsewhere  41.2% (21/51) | Fisher p=5.5e-08
+errors: 54; with peak elsewhere  55.6% (30/54); attributable to looking elsewhere (excess over the looks-right error rate): 39.4%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             71.7% (137/191) |  82.9% (116/140) |  41.2% (21/51) |    1005
+crop_attn        83.8% (160/191) |  97.9% (137/140) |  45.1% (23/51) |    1251
+crop_explicit    84.3% (161/191) |  95.0% (133/140) |  54.9% (28/51) |    1245
+locator          68.6% (131/191) |  80.0% (112/140) |  37.3% (19/51) |    1005
+explicit grounding hit  70.7% (135/191); attention peak hit  73.3% (140/191); both 130, explicit only 5, attention only 10
+accuracy if explicit hit  83.7% (113/135) vs miss  42.9% (24/56)
+answer-position attention on the object:  16.8% (32/191); accuracy if on 100.0% (32/32) vs off  66.0% (105/159)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  51.6% (33/64) | acc  53.1% (34/64) | acc if right  75.8% (25/33) vs elsewhere  29.0% (9/31)
+  size tercile 2: n=63 looks right  76.2% (48/63) | acc  79.4% (50/63) | acc if right  83.3% (40/48) vs elsewhere  66.7% (10/15)
+  size tercile 3: n=64 looks right  92.2% (59/64) | acc  82.8% (53/64) | acc if right  86.4% (51/59) vs elsewhere  40.0% (2/5)
+  logit[looks_right only]  looks_right: OR 6.89 (p=1.38e-07); cat_relative_position: OR 0.98 (p=0.961)
+  logit[+ size]  looks_right: OR 5.22 (p=2.78e-05); log2_size: OR 1.21 (p=0.0849); cat_relative_position: OR 0.84 (p=0.651)
+
+=== qa_vstar: n=191
+accuracy  79.1% (151/191) | looks right  54.5% (104/191) | acc if right  91.3% (95/104) vs elsewhere  64.4% (56/87) | Fisher p=5.4e-06
+errors: 40; with peak elsewhere  77.5% (31/40); attributable to looking elsewhere (excess over the looks-right error rate): 58.7%
+condition         all            | looks right    | elsewhere      | mean tokens
+base             79.1% (151/191) |  91.3% (95/104) |  64.4% (56/87) |    1005
+crop_explicit_hi  92.7% (177/191) |  96.2% (100/104) |  88.5% (77/87) |    1250
+high-res explicit grounding hit  90.1% (172/191) (mean 3258 tokens); crop accuracy if hit  95.9% (165/172) vs miss  63.2% (12/19)
+answer-position attention on the object:  11.5% (22/191); accuracy if on 100.0% (22/22) vs off  76.3% (129/169)
+object size (GT tokens): median 0.66, terciles at 0.37 / 1.09
+  size tercile 1: n=64 looks right  46.9% (30/64) | acc  64.1% (41/64) | acc if right  90.0% (27/30) vs elsewhere  41.2% (14/34)
+  size tercile 2: n=63 looks right  57.1% (36/63) | acc  82.5% (52/63) | acc if right  88.9% (32/36) vs elsewhere  74.1% (20/27)
+  size tercile 3: n=64 looks right  59.4% (38/64) | acc  90.6% (58/64) | acc if right  94.7% (36/38) vs elsewhere  84.6% (22/26)
+  logit[looks_right only]  looks_right: OR 6.28 (p=1.28e-05); cat_relative_position: OR 1.66 (p=0.199)
+  logit[+ size]  looks_right: OR 5.77 (p=4.5e-05); log2_size: OR 1.38 (p=0.00346); cat_relative_position: OR 1.38 (p=0.434)
+
+--- basehi2k_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.2%  (+0 / -0, McNemar p=1)
+  looks right         45.5% ->  45.5%  (+0 / -0, McNemar p=1)
+
+--- basehi_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.7%  (+1 / -0, McNemar p=1)
+  looks right         45.5% ->  46.1%  (+1 / -0, McNemar p=1)
+
+--- groundloc_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.7%  (+1 / -0, McNemar p=1)
+  looks right         45.5% ->  46.1%  (+4 / -3, McNemar p=1)
+  explicit hit        66.5% ->  67.0%  (+5 / -4, McNemar p=1)
+  crop_explicit corr.  81.2% ->  84.3%  (+9 / -3, McNemar p=0.146)
+
+--- attn_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  67.5%  (+18 / -25, McNemar p=0.36)
+  looks right         45.5% ->  73.3%  (+55 / -2, McNemar p=2.3e-14)
+  explicit hit        66.5% ->  70.2%  (+13 / -6, McNemar p=0.167)
+  crop_attn correct   77.5% ->  81.7%  (+18 / -10, McNemar p=0.185)
+  crop_explicit corr.  81.2% ->  81.7%  (+15 / -14, McNemar p=1)
+
+--- attnloc_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.7%  (+1 / -0, McNemar p=1)
+  looks right         45.5% ->  73.3%  (+55 / -2, McNemar p=2.3e-14)
+  explicit hit        66.5% ->  70.7%  (+14 / -6, McNemar p=0.115)
+  crop_attn correct   77.5% ->  83.8%  (+14 / -2, McNemar p=0.00418)
+  crop_explicit corr.  81.2% ->  84.3%  (+11 / -5, McNemar p=0.21)
+
+--- qa_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  79.1%  (+23 / -8, McNemar p=0.0107)
+  looks right         45.5% ->  54.5%  (+19 / -2, McNemar p=0.000221)

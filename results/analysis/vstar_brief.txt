@@ -1,0 +1,41 @@
+
+run                   n  looks   expl expl_hi |         base      locator      base_x4    crop_attn crop_explici crop_explici      crop_gt
+base_vstar          191   45.5   66.5       - |         71.2            -            -         77.5         81.2            -         95.3
+basehi2k_vstar      191   45.5      -    81.7 |         71.2            -         80.1            -            -         89.0            -
+basehi_vstar        191   46.1      -    88.5 |         71.7            -         83.8            -            -         89.5            -
+groundloc_vstar     191   46.1   67.0    90.6 |         71.7         69.6            -            -         84.3         91.6            -
+attn_vstar          191   73.3   70.2       - |         67.5            -            -         81.7         81.7            -            -
+attnloc_vstar       191   73.3   70.7       - |         71.7         68.6            -         83.8         84.3            -            -
+qa_vstar            191   54.5      -    90.1 |         79.1            -            -            -            -         92.7            -
+
+--- basehi2k_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.2%  (+0 / -0, McNemar p=1)
+  looks right         45.5% ->  45.5%  (+0 / -0, McNemar p=1)
+
+--- basehi_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.7%  (+1 / -0, McNemar p=1)
+  looks right         45.5% ->  46.1%  (+1 / -0, McNemar p=1)
+
+--- groundloc_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.7%  (+1 / -0, McNemar p=1)
+  looks right         45.5% ->  46.1%  (+4 / -3, McNemar p=1)
+  explicit hit        66.5% ->  67.0%  (+5 / -4, McNemar p=1)
+  crop_explicit corr.  81.2% ->  84.3%  (+9 / -3, McNemar p=0.146)
+
+--- attn_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  67.5%  (+18 / -25, McNemar p=0.36)
+  looks right         45.5% ->  73.3%  (+55 / -2, McNemar p=2.3e-14)
+  explicit hit        66.5% ->  70.2%  (+13 / -6, McNemar p=0.167)
+  crop_attn correct   77.5% ->  81.7%  (+18 / -10, McNemar p=0.185)
+  crop_explicit corr.  81.2% ->  81.7%  (+15 / -14, McNemar p=1)
+
+--- attnloc_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  71.7%  (+1 / -0, McNemar p=1)
+  looks right         45.5% ->  73.3%  (+55 / -2, McNemar p=2.3e-14)
+  explicit hit        66.5% ->  70.7%  (+14 / -6, McNemar p=0.115)
+  crop_attn correct   77.5% ->  83.8%  (+14 / -2, McNemar p=0.00418)
+  crop_explicit corr.  81.2% ->  84.3%  (+11 / -5, McNemar p=0.21)
+
+--- qa_vstar vs base_vstar (paired, n=191)
+  base correct        71.2% ->  79.1%  (+23 / -8, McNemar p=0.0107)
+  looks right         45.5% ->  54.5%  (+19 / -2, McNemar p=0.000221)

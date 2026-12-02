@@ -1,6 +1,8 @@
-"""Build the poster draft (36 x 30 in) from the course PowerPoint template: idea 1 in columns 1-2, column 3 reserved for idea 2.
+"""Build the idea-1 poster (36 x 30 in) from the course PowerPoint template, in the course's three-column layout
+(left: motivation, data, methodology; wider centre: proposed method; right: main results + conclusion).
 
-    python poster/build_poster.py PosterTemplate36in-wide-2025-POWERPOINT.pptx poster/idea1_poster_draft.pptx
+    python poster/make_figs.py            # figures (rq1 env, needs data/vstar + outputs/align)
+    python poster/build_poster.py PosterTemplate36in-wide-2025-POWERPOINT.pptx poster/idea1_poster.pptx
 
 Writes three files: the .pptx (built on the template; charts are native PowerPoint charts, right-click > Edit Data),
 a .pdf of the same layout at the same page size, and a .preview.png. The PDF and the preview are drawn by this
@@ -40,7 +42,7 @@ ORANGE = (MSO_THEME_COLOR.ACCENT_1, 0.0, "FF9300")
 BLUE = (MSO_THEME_COLOR.TEXT_2, 0.0, "0096FF")
 GRAY = (MSO_THEME_COLOR.BACKGROUND_2, -0.25, "A0A0A0")
 PALE = (MSO_THEME_COLOR.BACKGROUND_2, 0.0, "D5D5D5")
-H_PT, B_PT, C_PT = 46, 32, 28  # heading, body, caption / chart text (template minimum: 28)
+H_PT, B_PT, C_PT = 44, 30, 28  # heading, body, caption / chart text (template minimum: 28)
 LS = 1.2  # line height / font size
 BULLET = chr(0x2022)
 
@@ -139,7 +141,7 @@ class PdfBackend:
         pdfmetrics.registerFont(TTFont("PosterSans-Bold", BOLD))
         self.H = H
         self.c = canvas.Canvas(path, pagesize=(W * 72, H * 72))
-        self.c.setTitle("Does the Model Look Where It Answers? (poster draft)")
+        self.c.setTitle("Does the Model Look Where It Answers? (idea 1 poster)")
 
     def _fill(self, color):
         from reportlab.lib.colors import HexColor
@@ -440,104 +442,141 @@ def build(template, out):
     po = Poster(template, stem + ".pdf")
     for n in ("Google Shape;92;p15", "Google Shape;93;p15", "Google Shape;96;p15", "Google Shape;97;p15", "Google Shape;99;p15"):
         po.remove(n)
-    M, GAP = 0.8, 1.2
-    CW = (po.W - 2 * M - 2 * GAP) / 3
-    X = [M + i * (CW + GAP) for i in range(3)]  # columns 1-2: idea 1, column 3: reserved for idea 2
-    TOP, BOTTOM = 4.95, 27.35
+    M = 0.8
+    WL, WC, WR = 9.4, 13.4, 9.4  # three columns, the centre one wider (course guideline)
+    GAP = (po.W - 2 * M - WL - WC - WR) / 2
+    X = [M, M + WL + GAP, M + WL + GAP + WC + GAP]
+    CWS = [WL, WC, WR]
+    TOP, BOTTOM = 4.75, 28.2
     T1, T2 = "Does the Model Look Where It Answers?", "Attention Grounding and Correctness in VLMs"
+    FIG = lambda n: os.path.join(HERE, "fig", n)  # noqa: E731
 
-    # ---- title, authors, footnote: the template's own shapes
+    # ---- title + authors spanning all three columns, footnote: the template's own shapes
     t = po.set_runs("Google Shape;91;p15", [T1, T2], size=80)
     t.left, t.top, t.width, t.height = Inches(M), Inches(0.8), Inches(po.W - 2 * M), Inches(2.6)
     t.name = "Title"
     if max(wid(T1, 80, True), wid(T2, 80, True)) > po.W - 2 * M - 0.2:
         print("!! title line too wide")
     po._draw_text(M + 0.1, 0.8, po.W - 2 * M, [P(T1, 80, True, RED), P(T2, 80, True, RED)], h=2.6, anchor="ctr")
-    a = po.set_runs("Google Shape;95;p15", ["[Author names]", "11-777 Multimodal Machine Learning, Carnegie Mellon University"])
+    AUTH, AFF = "Nihar Atri, Xinkun Wang, Yi Ni", "11-777 Multimodal Machine Learning, Carnegie Mellon University"
+    a = po.set_runs("Google Shape;95;p15", [AUTH, AFF])
     a.left, a.top, a.width, a.height = Inches(M), Inches(3.4), Inches(24), Inches(1.3)
     a.name = "Authors"
-    po._draw_text(M + 0.08, 3.4, 24, [P("[Author names]", 40, True), P("11-777 Multimodal Machine Learning, Carnegie Mellon University", 40, True)], h=1.3, anchor="ctr")
-    foot = ("Idea 1. Data: V* Bench (Wu & Xie, CVPR 2024), 191 questions; Visual Genome small-object questions for training and replication. "
-            "Model: Qwen3-VL-8B-Instruct, frozen unless noted. Zoom-on-attention baseline follows ViCrop (Zhang et al., ICLR 2025). "
-            "p-values: exact McNemar tests on paired questions. Preliminary results.   [Idea 2: add data, model and citations]")
+    po._draw_text(M + 0.08, 3.4, 24, [P(AUTH, 40, True), P(AFF, 40, True)], h=1.3, anchor="ctr")
+    foot = ("V* (Wu & Xie, CVPR 2024); ViCrop (Zhang et al., ICLR 2025); Visual Genome (Krishna et al., IJCV 2017); LoRA (Hu et al., ICLR 2022). "
+            "p: exact McNemar test on paired questions; CI: paired bootstrap. Tokens = visual tokens per image.")
     fsh = po.set_runs("Google Shape;98;p15", [foot])
-    fsh.left, fsh.top, fsh.width, fsh.height = Inches(M), Inches(27.75), Inches(po.W - 2 * M), Inches(1.45)
+    fsh.left, fsh.top, fsh.width, fsh.height = Inches(M), Inches(28.35), Inches(po.W - 2 * M), Inches(0.85)
     fsh.name = "Footnote"
-    po._draw_text(M + 0.08, 27.75, po.W - 2 * M - 0.2, [P(foot, 24)], h=1.45, anchor="b")
+    po._draw_text(M + 0.08, 28.35, po.W - 2 * M - 0.2, [P(foot, 24)], h=0.85, anchor="b")
 
-    def heading(col, y, s, name):
-        return po.text(X[col], y, CW, [P(s, H_PT, False, RED)], name)
+    def heading(c, y, s, name):
+        return po.text(X[c], y, CWS[c], [P(s, H_PT, False, RED)], name)
 
-    def bullets(col, y, items, name):
-        return po.text(X[col], y, CW, [P(it, B_PT, bullet=True, before=10) for it in items], name)
+    def bullets(c, y, items, name, size=B_PT):
+        return po.text(X[c], y, CWS[c], [P(it, size, bullet=True, before=10) for it in items], name)
 
-    SEC, G = 0.55, 0.22  # gap between sections / between blocks of one section
+    def caption(c, y, s, name, bold=False):
+        return po.text(X[c], y, CWS[c], [P(s, C_PT, bold)], name)
+
+    def eq(c, y, name, label=None):
+        h = 0.0
+        if label:
+            h += po.text(X[c], y, CWS[c], [P(label, C_PT)], name + " label") + 0.08
+        im = Image.open(FIG(name + ".png"))
+        w = im.size[0] / 300
+        xx = X[c] + (CWS[c] - w) / 2
+        po.picture(xx, y + h, w, FIG(name + ".png"), name)
+        return h + w * im.size[1] / im.size[0]
+
+    SEC, G = 0.45, 0.18
     ends = []
-    LBL = 36
-    y0 = TOP + po.text(X[0], TOP, 2 * CW + GAP, [P("Idea 1: Attention grounding and zoom", LBL, True)], "Idea 1 label") + 0.3
-    po.text(X[2], TOP, CW, [P("Idea 2: [title]", LBL, True)], "Idea 2 label")
 
-    # ================= idea 1, column 1: the question, the correlation, the causal test
-    y = y0
-    y += heading(0, y, "Small objects break VLMs. Do they look in the wrong place?", "Heading 1") + G
-    y += bullets(0, y, [
-        [("Model:", True), ("Qwen3-VL-8B.", False), ("Data:", True), ("V* Bench, 191 questions on tiny objects", False)],
-        [("Looks right", True), ("= attention from the object's name peaks on the object", False)],
-    ], "Setup") + G
-    y += po.picture(X[0], y, CW, os.path.join(HERE, "fig", "example.jpg"), "Example figure") + 0.12
-    y += po.text(X[0], y, CW, [P("“What is the color of the clock?” The model looks at a door and says black. Given the zoomed region it says green.", C_PT)], "Example caption") + SEC
-    y += heading(0, y, "Looking right goes with answering right, but does not cause it", "Heading 2") + G
-    y += po.text(X[0], y, CW, [P("Accuracy (%) by where the attention peak lands", C_PT, True)], "Chart 1 title") + 0.08
-    y += po.chart(X[0], y, CW, 3.5, ["V* (n = 191)", "Visual Genome (n = 1000)"],
-                  [("Peak on the object", [D["acc_right_vstar"], D["acc_right_vg"]], BLUE),
-                   ("Peak elsewhere", [D["acc_else_vstar"], D["acc_else_vg"]], GRAY)], "Chart 1 looks right vs accuracy") + G
-    y += po.text(X[0], y, CW, [P("V*, before and after an attention-only LoRA (%)", C_PT, True)], "Chart 2 title") + 0.08
-    y += po.chart(X[0], y, CW, 3.5, ["Looks right", "Answers right"],
-                  [("Base model", [D["looks_base"], D["acc_base"]], GRAY),
-                   ("+ attention LoRA", [D["looks_lora"], D["acc_lora"]], ORANGE)], "Chart 2 attention LoRA") + G
-    y += bullets(0, y, ["Trained with no answer labels: attention moves (p < 1e-13), accuracy does not (p = 0.36)"], "Finding 2")
+    # ================= LEFT: motivation, data, methodology
+    c, y = 0, TOP
+    y += heading(c, y, "Small objects break VLMs", "H motivation") + G
+    y += bullets(c, y, [
+        "Photos are shrunk to ~1k visual tokens: a small object gets less than one token",
+        [("Qwen3-VL-8B answers only", False), ("71.2%", True), ("of V* questions", False)],
+    ], "Motivation bullets") + G
+    y += po.picture(X[c], y, WL, FIG("motivation.jpg"), "Motivation figure") + 0.1
+    y += caption(c, y, "“What is the color of the clock?” Attention peaks on a door; the model says black (truth: green).",
+                 "Motivation caption") + G
+    y += bullets(c, y, [
+        [("Midterm finding:", True), ("accuracy is 83.9% when attention peaks on the object, 60.6% when not", False)],
+        [("Our question:", True), ("is looking in the wrong place the cause, or is", False), ("finding", True, RED), ("the object the bottleneck?", False)],
+    ], "Question") + SEC
+    y += heading(c, y, "Data and challenges", "H data") + G
+    y += bullets(c, y, [
+        [("V* Bench:", True), ("191 multiple-choice questions, images ~2250 × 1600 on average (115 color, 76 relative position)", False)],
+        [("Tiny targets:", True), ("2/3 of objects cover ≤ 1.1 of the 1k tokens", False)],
+        [("VG-needle (ours):", True), ("4k train / 1k val small-object questions built from Visual Genome boxes, for LoRA training", False)],
+        [("Challenge:", True), ("more pixels for the whole image cost many tokens, and 3.3k tokens still give only 83.8%", False)],
+    ], "Data bullets") + SEC
+    y += heading(c, y, "Methodology", "H method") + G
+    y += bullets(c, y, [
+        [("Model:", True), ("Qwen3-VL-8B-Instruct; answer = most likely option", False)],
+        [("Metrics:", True), ("accuracy; box hit; \u201clooks right\u201d = attention peak of the object-name tokens in the true box", False)],
+        [("Controls:", True), ("direct answer at equal tokens; attention crop (ViCrop); true-box crop = upper bound", False)],
+    ], "Method bullets")
     ends.append(y)
 
-    # ================= idea 1, column 2: the bottleneck, the method, the result
-    y = y0
-    y += heading(1, y, "The bottleneck is finding the object, not seeing it", "Heading 3") + G
-    y += bullets(1, y, [[("Same pixels, object region cut out and upsampled:", False), ("71% → 91%", True)],
-                        [("Model's own zoom contains the object:", False), ("97% correct.", True), ("It misses:", False), ("48%", True)]], "Finding 3") + SEC
-    y += heading(1, y, "Locate at high resolution, answer at low resolution", "Heading 4") + G
-    steps = [[("Locate:", True), ("box output at 2k+ visual tokens", False)],
-             [("Zoom:", True), ("crop that box (256 tokens)", False)],
-             [("Answer:", True), ("frozen model, 1k-token image + crop", False)]]
-    BD = 0.8
-    for i, st in enumerate(steps, 1):
-        tw = CW - BD - 0.3
-        hh = max(BD, text_height([P(st, B_PT)], tw))
-        po.box(X[1], y + (hh - BD) / 2, BD, BD, [P(str(i), 34, True, "FFFFFF", align="ctr")], f"Step {i} badge", fill="FF9300", shape=MSO_SHAPE.OVAL, pad=0.0)
-        po.text(X[1] + BD + 0.3, y + (hh - text_height([P(st, B_PT)], tw)) / 2, tw, [P(st, B_PT)], f"Step {i} text")
-        y += hh + 0.12
-    y += G - 0.05
-    y += po.text(X[1], y, CW, [P("V* accuracy (%)", C_PT, True)], "Chart 3 title") + 0.08
-    y += po.chart(X[1], y, CW, 6.6, [m[0] for m in D["main"]], [("Accuracy", [m[1] for m in D["main"]], GRAY)], "Chart 3 main results",
-                  horizontal=True, point_colors=[m[2] for m in D["main"]], vmax=118) + G
-    y += po.box(X[1], y, CW, 2.2, [P("71.2% → 91.6%", 72, True, RED, align="ctr"),
-                                   P("on V*, answering model frozen (+20.4 points, p < 1e-7)", C_PT, align="ctr")], "Headline box") + G + 0.05
-    y += bullets(1, y, ["Spend pixels on locating, not answering: answering directly at 3.3k tokens gives 83.8% (p = 0.01)",
-                        "2k tokens are enough to locate (89.0%); training the locator adds +2 points (n.s.)"], "Takeaways idea 1")
+    # ================= CENTRE: proposed approach
+    c, y = 1, TOP
+    y += heading(c, y, "Proposed: locate at high res, answer at low res", "H proposed") + G + 0.1
+    y += po.picture(X[c], y, WC, FIG("method.png"), "Method figure") + 0.12
+    y += caption(c, y, "The scarf covers 0.4 visual tokens. Answering directly gives “yellow”, even at 2k tokens; "
+                       "with the zoomed crop, the same frozen model says “green”.", "Method caption") + SEC
+    y += eq(c, y, "eq_locate", "θ₀: frozen Qwen3-VL-8B;  Δ: optional LoRA, active only while locating;  o: object named in question q") + SEC
+    y += heading(c, y, "Lightweight LoRA variants", "H lora") + G
+    y += bullets(c, y, [
+        [("Grounding LoRA:", True), ("trains the locator to output boxes of small objects (next-token loss on the box)", False)],
+        [("Attention LoRA", True), ("(causal test, no answer labels): pulls the object-name tokens' attention into the true box", False)],
+    ], "LoRA bullets")
+    y += eq(c, y + 0.1, "eq_attn") + 0.1 + G
+    y += bullets(c, y, [[("Answer LoRA", True), ("(baseline): cross-entropy on the option letter", False)], "All: rank 16 on attention projections (0.17% of weights), 4k VG questions, ~20 min on 1 GPU"],
+                 "LoRA qa") + SEC
+    y += heading(c, y, "Why it works: finding is the bottleneck", "H why") + G
+    y += caption(c, y, "V* accuracy (%) by what the model is shown", "Chart W title", bold=True) + 0.05
+    y += po.chart(X[c], y, WC, 3.6, ["Full image", "True region only, same pixels", "Own crop hits object", "Own crop misses object"],
+                  [("Accuracy", [71.2, D["region_native"], 97.6, 48.4], GRAY)], "Chart W bottleneck", horizontal=True,
+                  point_colors=[GRAY, BLUE, ORANGE, PALE], vmax=118) + 0.1
+    y += caption(c, y, "The answer is in the pixels: cut out and enlarged, the same pixels give 91%. Errors come from not finding the object.",
+                 "Chart W takeaway")
     ends.append(y)
 
-    # ================= column 3: reserved for idea 2 (placeholders for the teammates to replace)
-    HOLD = "F2F2F2"
-    y = y0
-    y += heading(2, y, "[Idea 2 heading: state the key finding]", "Idea 2 heading 1") + G
-    y += bullets(2, y, ["[Setup: model, data, method]", "[What was measured]"], "Idea 2 setup") + G
-    y += po.box(X[2], y, CW, 6.2, [P("[Idea 2 figure or table]", B_PT, False, "595959", align="ctr")], "Idea 2 figure 1", fill=HOLD) + G
-    y += bullets(2, y, ["[Key number or observation]"], "Idea 2 finding 1") + SEC
-    y += heading(2, y, "[Idea 2 heading: second finding or method]", "Idea 2 heading 2") + G
-    y += po.box(X[2], y, CW, 6.2, [P("[Idea 2 figure or table]", B_PT, False, "595959", align="ctr")], "Idea 2 figure 2", fill=HOLD) + G
-    y += bullets(2, y, ["[Key number or observation]", "[Takeaway]"], "Idea 2 finding 2")
+    # ================= RIGHT: main results + conclusion
+    c, y = 2, TOP
+    y += heading(c, y, "1. +17.8 points, no training", "H r1") + G
+    y += caption(c, y, "V* accuracy (%), answering model frozen", "Chart 1 title", bold=True) + 0.05
+    y += po.chart(X[c], y, WR, 4.2, ["Base, 1k tokens", "Attention crop", "Own box at 1k", "Ours: box at 2k",
+                                     "Ours + ground. LoRA", "True box (bound)"],
+                  [("Accuracy", [71.2, 77.5, 81.2, 89.0, 91.6, D["crop_gt"]], GRAY)], "Chart 1 main", horizontal=True,
+                  point_colors=[GRAY, GRAY, GRAY, ORANGE, ORANGE, PALE], vmax=122) + 0.1
+    y += caption(c, y, "71.2% → 89.0% (95% CI +12.0 to +23.6, p = 2e-8). Grounding LoRA: 91.6% (+2.1, n.s.).", "Chart 1 takeaway") + SEC
+    y += heading(c, y, "2. Spend tokens on locating", "H r2") + G
+    y += caption(c, y, "V* accuracy (%) by tokens of the high-res pass", "Chart 2 title", bold=True) + 0.05
+    y += po.chart(X[c], y, WR, 3.3, ["1k", "2k", "3.3k"],
+                  [("Answer directly", [71.2, 80.1, 83.8], GRAY), ("Locate + zoom", [81.2, 89.0, 89.5], ORANGE)],
+                  "Chart 2 tokens") + 0.1
+    y += caption(c, y, "Same tokens, used to locate: +8.9 points at 2k (p = 0.003).", "Chart 2 takeaway") + SEC
+    y += heading(c, y, "3. Attention: symptom, not cause", "H r3") + G
+    y += caption(c, y, "V* (%) after LoRA training on VG-needle", "Chart 3 title", bold=True) + 0.05
+    y += po.chart(X[c], y, WR, 3.3, ["Looks right", "Answers right"],
+                  [("Base", [D["looks_base"], D["acc_base"]], GRAY), ("Attn. LoRA", [D["looks_lora"], D["acc_lora"]], BLUE),
+                   ("Answer LoRA", [54.5, 79.1], ORANGE)], "Chart 3 causal") + 0.1
+    y += caption(c, y, "Training attention moves attention (p < 1e-13), not accuracy (p = 0.36).", "Chart 3 takeaway") + SEC
+    hb = max(BOTTOM - y, 2.5)
+    po.box(X[c], y, WR, hb, [P("Conclusion: find first, then look", 36, True, align="ctr"),
+                             P("71.2% → 89.0%", 66, True, RED, before=6, align="ctr"),
+                             P("on V* with a frozen VLM, no training: locate at 2k tokens, zoom, answer. "
+                               "Limits: one model, one high-res benchmark.", C_PT, before=6, align="ctr")],
+           "Conclusion box", pad=0.35)
+    y += hb
     ends.append(y)
 
     for i, e in enumerate(ends):
-        print(f"column {i + 1} ends at {e:.2f} in (limit {BOTTOM})" + ("  !! too long" if e > BOTTOM else ""))
+        print(f"column {i + 1} ends at {e:.2f} in (limit {BOTTOM})" + ("  !! too long" if e > BOTTOM + 1e-6 else ""))
     po.check()
     po.prs.save(out)
     po.pdf.save()
